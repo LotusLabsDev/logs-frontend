@@ -18,35 +18,27 @@ export function useAvailableLogs(channel: string | null, username: string | null
         const channelIsId = isUserId(channel);
         const usernameIsId = isUserId(username);
 
-        if (channelIsId) {
-            channel = getUserId(channel)
-        }
-        if (usernameIsId) {
-            username = getUserId(username)
-        }
-
         const queryUrl = new URL(`${state.apiBaseUrl}/list`);
-        queryUrl.searchParams.append(`channel${channelIsId ? "id" : ""}`, channel);
-        queryUrl.searchParams.append(`user${usernameIsId ? "id" : ""}`, username);
+        queryUrl.searchParams.append(`channel${channelIsId ? "id" : ""}`, channelIsId ? getUserId(channel) : channel);
+        queryUrl.searchParams.append(`user${usernameIsId ? "id" : ""}`, usernameIsId ? getUserId(username) : username);
 
-        return fetch(queryUrl.toString()).then((response) => {
+        return fetch(queryUrl.toString(), { cache: "no-store" }).then((response) => {
             if (response.ok) {
                 return response;
             }
-
-            setState({ ...state, error: true });
 
             if (response.status === 403) {
                 throw new OptOutError();
             }
 
+            setState({ ...state, error: true });
             throw Error(response.statusText);
         }).then(response => response.json())
             .then((data: { availableLogs: AvailableLogs }) => [data.availableLogs, undefined])
             .catch((err) => {
                 return [[], err];
             });        
-    }, { refetchOnWindowFocus: false, refetchOnReconnect: false });
+    }, { cacheTime: 0, refetchOnWindowFocus: true });
 
     return data as [AvailableLogs, Error | undefined] | undefined ?? [[], undefined];
 }

@@ -110,7 +110,7 @@ type ActionPillLinkProps = SharedProps & AnchorHTMLAttributes<HTMLAnchorElement>
 
 export function ActionPill(props: ActionPillButtonProps | ActionPillLinkProps) {
     const compactFromNav = useContext(CompactContext);
-    const { icon, active, iconOnly, compact = compactFromNav, expanded, tint, children, onMouseEnter, onMouseLeave, ...rest } = props;
+    const { icon, active, iconOnly, compact = compactFromNav, expanded, tint, children, ...rest } = props;
     const [hint, setHint] = useState(false);
     const labelOpen = Boolean(children) && (!compact || hint || Boolean(expanded));
 
@@ -129,7 +129,7 @@ export function ActionPill(props: ActionPillButtonProps | ActionPillLinkProps) {
     ) : null;
 
     if ("href" in props && props.href) {
-        const linkProps = rest as AnchorHTMLAttributes<HTMLAnchorElement>;
+        const { onMouseEnter, onMouseLeave, ...linkProps } = rest as AnchorHTMLAttributes<HTMLAnchorElement>;
         return (
             <PillLink
                 $active={active}
@@ -155,7 +155,7 @@ export function ActionPill(props: ActionPillButtonProps | ActionPillLinkProps) {
         );
     }
 
-    const buttonProps = rest as ButtonHTMLAttributes<HTMLButtonElement>;
+    const { onMouseEnter, onMouseLeave, ...buttonProps } = rest as ButtonHTMLAttributes<HTMLButtonElement>;
     return (
         <PillButton
             type="button"

@@ -28,13 +28,17 @@ export function useLog(channel: string, username: string, year: string, month: s
                 queryUrl.searchParams.append("reverse", "1");
             }
 
-            return fetch(queryUrl.toString()).then((response) => {
+            return fetch(queryUrl.toString(), { cache: "no-store" }).then((response) => {
                 if (response.ok) {
-                    return response;
+                    return response.json();
                 }
 
+                if (response.status === 403) {
+                    state.queryClient.invalidateQueries(["availableLogs", { channel: state.currentChannel, username: state.currentUsername }]);
+                    return { messages: [] };
+                }
                 throw Error(response.statusText);
-            }).then(response => response.json()).then((data: UserLogResponse) => {
+            }).then((data: UserLogResponse) => {
                 const messages: Array<LogMessage> = [];
 
                 for (const msg of data.messages) {
@@ -46,7 +50,7 @@ export function useLog(channel: string, username: string, year: string, month: s
         }
 
         return [];
-    }, { refetchOnWindowFocus: false, refetchOnReconnect: false });
+    }, { cacheTime: 0, refetchOnWindowFocus: false, refetchOnReconnect: false });
 
     return data ?? [];
 }
